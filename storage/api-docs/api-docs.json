@@ -1,0 +1,310 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Dokumentasi API Listrik Pascabayar",
+        "description": "Kumpulan endpoint API untuk aplikasi Listrik Pascabayar",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/admin/pelanggans": {
+            "get": {
+                "tags": [
+                    "Pelanggan"
+                ],
+                "summary": "Menampilkan daftar pelanggan",
+                "description": "Mengembalikan halaman dengan daftar semua pelanggan yang dipaginasi. Endpoint ini hanya bisa diakses oleh Admin dan Petugas.",
+                "operationId": "getPelanggansList",
+                "responses": {
+                    "200": {
+                        "description": "Operasi Berhasil. Menampilkan halaman daftar pelanggan.",
+                        "content": {
+                            "text/html": {}
+                        }
+                    },
+                    "403": {
+                        "description": "Akses Ditolak (Forbidden)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Pelanggan"
+                ],
+                "summary": "Menyimpan pelanggan baru",
+                "description": "Menyimpan data pelanggan baru ke database. Hanya bisa diakses oleh Admin.",
+                "operationId": "storePelanggan",
+                "requestBody": {
+                    "description": "Data pelanggan yang akan dibuat",
+                    "required": true,
+                    "content": {
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "required": [
+                                    "tarif_id",
+                                    "nama_pelanggan",
+                                    "username",
+                                    "password",
+                                    "alamat",
+                                    "nomor_kwh"
+                                ],
+                                "properties": {
+                                    "tarif_id": {
+                                        "description": "ID tarif yang dipilih",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "nama_pelanggan": {
+                                        "description": "Nama lengkap pelanggan",
+                                        "type": "string",
+                                        "example": "Budi Santoso"
+                                    },
+                                    "username": {
+                                        "description": "Username untuk login pelanggan",
+                                        "type": "string",
+                                        "example": "budi.s"
+                                    },
+                                    "password": {
+                                        "description": "Password login pelanggan (min 6 karakter)",
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "123456"
+                                    },
+                                    "alamat": {
+                                        "description": "Alamat rumah pelanggan",
+                                        "type": "string",
+                                        "example": "Jl. Sudirman No. 123"
+                                    },
+                                    "nomor_kwh": {
+                                        "description": "Nomor unik KWH meter pelanggan",
+                                        "type": "string",
+                                        "example": "56789012345"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "302": {
+                        "description": "Redirect ke halaman index dengan pesan sukses."
+                    },
+                    "422": {
+                        "description": "Validation Error"
+                    },
+                    "403": {
+                        "description": "Akses Ditolak (Forbidden)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/pelanggans/create": {
+            "get": {
+                "tags": [
+                    "Pelanggan"
+                ],
+                "summary": "Menampilkan form tambah pelanggan",
+                "description": "Menampilkan halaman form untuk membuat data pelanggan baru. Hanya bisa diakses oleh Admin.",
+                "operationId": "createPelangganForm",
+                "responses": {
+                    "200": {
+                        "description": "Operasi Berhasil. Menampilkan form tambah.",
+                        "content": {
+                            "text/html": {}
+                        }
+                    },
+                    "403": {
+                        "description": "Akses Ditolak (Forbidden)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/pelanggans/{pelanggan}/edit": {
+            "get": {
+                "tags": [
+                    "Pelanggan"
+                ],
+                "summary": "Menampilkan form edit pelanggan",
+                "description": "Menampilkan halaman form untuk mengedit data pelanggan yang ada. Hanya bisa diakses oleh Admin.",
+                "operationId": "editPelangganForm",
+                "parameters": [
+                    {
+                        "name": "pelanggan",
+                        "in": "path",
+                        "description": "ID dari pelanggan",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operasi Berhasil. Menampilkan form edit.",
+                        "content": {
+                            "text/html": {}
+                        }
+                    },
+                    "403": {
+                        "description": "Akses Ditolak (Forbidden)"
+                    },
+                    "404": {
+                        "description": "Data Tidak Ditemukan (Not Found)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/pelanggans/{pelanggan}": {
+            "put": {
+                "tags": [
+                    "Pelanggan"
+                ],
+                "summary": "Memperbarui data pelanggan",
+                "description": "Memperbarui data pelanggan yang ada di database. Hanya bisa diakses oleh Admin.",
+                "operationId": "updatePelanggan",
+                "parameters": [
+                    {
+                        "name": "pelanggan",
+                        "in": "path",
+                        "description": "ID dari pelanggan",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Data pelanggan yang akan diperbarui",
+                    "required": true,
+                    "content": {
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "required": [
+                                    "tarif_id",
+                                    "nama_pelanggan",
+                                    "username",
+                                    "alamat",
+                                    "nomor_kwh"
+                                ],
+                                "properties": {
+                                    "tarif_id": {
+                                        "description": "ID tarif yang dipilih",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "nama_pelanggan": {
+                                        "description": "Nama lengkap pelanggan",
+                                        "type": "string",
+                                        "example": "Budi Santoso"
+                                    },
+                                    "username": {
+                                        "description": "Username untuk login pelanggan",
+                                        "type": "string",
+                                        "example": "budi.s"
+                                    },
+                                    "password": {
+                                        "description": "Isi jika ingin mengubah password (min 6 karakter)",
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": ""
+                                    },
+                                    "alamat": {
+                                        "description": "Alamat rumah pelanggan",
+                                        "type": "string",
+                                        "example": "Jl. Sudirman No. 123"
+                                    },
+                                    "nomor_kwh": {
+                                        "description": "Nomor unik KWH meter pelanggan",
+                                        "type": "string",
+                                        "example": "56789012345"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "302": {
+                        "description": "Redirect ke halaman index dengan pesan sukses."
+                    },
+                    "422": {
+                        "description": "Validation Error"
+                    },
+                    "403": {
+                        "description": "Akses Ditolak (Forbidden)"
+                    },
+                    "404": {
+                        "description": "Data Tidak Ditemukan (Not Found)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Pelanggan"
+                ],
+                "summary": "Menghapus data pelanggan",
+                "description": "Menghapus data pelanggan dari database. Hanya bisa diakses oleh Admin.",
+                "operationId": "deletePelanggan",
+                "parameters": [
+                    {
+                        "name": "pelanggan",
+                        "in": "path",
+                        "description": "ID dari pelanggan yang akan dihapus",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Redirect ke halaman index dengan pesan sukses atau error."
+                    },
+                    "403": {
+                        "description": "Akses Ditolak (Forbidden)"
+                    },
+                    "404": {
+                        "description": "Data Tidak Ditemukan (Not Found)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Pelanggan",
+            "description": "Endpoints untuk mengelola data pelanggan. Akses terbatas untuk Admin."
+        }
+    ]
+}

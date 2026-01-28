@@ -19,12 +19,18 @@ use Illuminate\Support\Facades\Route;
 Route::get('/login', [UserAuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [UserAuthController::class, 'login']);
 Route::post('/logout', [UserAuthController::class, 'logout'])->name('logout');
+
+// --- FIX: Route check username ditaruh DI LUAR grup 'admin.' agar namanya tetap 'check.username' ---
+Route::middleware(['auth:web', AdminMiddleware::class])
+    ->post('/admin/check-username-availability', [PelangganController::class, 'checkUsernameAvailability'])
+    ->name('check.username');
+
 // Grup Route untuk Admin
 Route::middleware(['auth:web', AdminMiddleware::class])->prefix('admin')->name('admin.')->group(function () {
     // Ubah rute dashboard Admin untuk menunjuk ke DashboardController
     Route::get('/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
 
-    // Rute-rute untuk Manajemen  (Admin bisa CRUD)
+    // Rute-rute untuk Manajemen (Admin bisa CRUD)
     Route::resource('tarifs', TarifController::class);
     // Rute-rute untuk Manajemen pelanggan (Admin bisa CRUD)
     Route::resource('pelanggans', PelangganController::class);
@@ -34,15 +40,13 @@ Route::middleware(['auth:web', AdminMiddleware::class])->prefix('admin')->name('
     Route::get('tagihans/generate', [TagihanController::class, 'createFromPenggunaan'])->name('tagihans.create_from_penggunaan');
     Route::post('tagihans/generate', [TagihanController::class, 'generate'])->name('tagihans.generate');
     Route::resource('tagihans', TagihanController::class);
-
+    //Rute-rute untuk laporan sederhana
+    Route::get('laporan/pembayaran', [PembayaranController::class, 'cetakLaporan'])->name('laporan.pembayaran');
     // Rute-rute untuk Manajemen Pembayaran (Admin bisa CRUD)
     Route::resource('pembayarans', PembayaranController::class);
 
     // Rute-rute untuk Manajemen User (Hanya Admin)
     Route::resource('users', UserController::class);
-    Route::get('/admin/pelanggans', [PelangganController::class, 'index'])->name('admin.pelanggans.index');
-    Route::get('/petugas/pelanggans', [PelangganController::class, 'index'])->name('petugas.pelanggans.index');
-
 });
 
 // Grup Route untuk Petugas

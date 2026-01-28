@@ -8,7 +8,7 @@
     <style>
         body {
             /* Mengubah gradient dari hijau muda ke biru muda */
-            background: linear-gradient(135deg, #dbeafe, #e5e7eb); /* biru muda ke abu muda */
+            background: linear-gradient(135deg, #171718ff, #062667ff); /* biru muda ke abu muda */
             background-attachment: fixed;
         }
     </style>
@@ -17,7 +17,7 @@
 
     <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-sm border-t-4 border-blue-500">
         <div class="flex justify-center mb-4">
-            <img src="{{ asset('images/logo.jpg') }}" alt="Logo" class="w-20 h-20 object-contain rounded-full shadow">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo" class="w-20 h-20 object-contain rounded-full shadow">
         </div>
 
         <h2 class="text-2xl font-bold text-center mb-6 text-blue-700">Login Aplikasi Listrik</h2>

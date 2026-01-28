@@ -56,7 +56,7 @@ class PelangganDashboardController extends Controller
         // Fitur pencarian berdasarkan bulan, tahun, atau status tagihan
         if ($request->filled('q')) {
             $q = $request->q;
-            $query->where(function($sub) use ($q) {
+            $query->where(function ($sub) use ($q) {
                 $sub->where('bulan', 'like', "%$q%")
                     ->orWhere('tahun', 'like', "%$q%")
                     ->orWhere('status_tagihan', 'like', "%$q%");
@@ -93,8 +93,8 @@ class PelangganDashboardController extends Controller
         // Fitur pencarian berdasarkan bulan/tahun atau total bayar
         if ($request->filled('q')) {
             $q = $request->q;
-            $query->where(function($sub) use ($q) {
-                $sub->orWhereHas('tagihan', function($q2) use ($q) {
+            $query->where(function ($sub) use ($q) {
+                $sub->orWhereHas('tagihan', function ($q2) use ($q) {
                     $q2->where('bulan', 'like', "%$q%")
                        ->orWhere('tahun', 'like', "%$q%");
                 });
@@ -131,7 +131,7 @@ class PelangganDashboardController extends Controller
             return redirect()->route('login')->with('error', 'Anda harus login sebagai pelanggan.');
         }
 
-       $pelanggan = Pelanggan::with('tarifs')->find($pelanggan->id); // Ambil data relasi tarif untuk info daya pelanggan
+        $pelanggan = Pelanggan::with('tarifs')->find($pelanggan->id); // Ambil data relasi tarif untuk info daya pelanggan
 
         return view('pelanggan.profil_saya', compact('pelanggan'));
     }

@@ -15,24 +15,24 @@ class PembayaranController extends Controller
     /**
      * Display a listing of the resource.
      */
-   public function index()
-{
-    $startTime = microtime(true);
-    $startMem  = memory_get_usage();
+    public function index()
+    {
+        $startTime = microtime(true);
+        $startMem  = memory_get_usage();
 
-    // proses utama
-    $pembayarans = Pembayaran::with(['tagihan.pelanggan', 'user'])
+     // proses utama
+        $pembayarans = Pembayaran::with(['tagihan.pelanggan', 'user'])
                               ->orderBy('tanggal_pembayaran', 'desc')
                               ->paginate(10);
 
-    $endTime = microtime(true);
-    $endMem  = memory_get_usage();
+        $endTime = microtime(true);
+        $endMem  = memory_get_usage();
 
-    \Log::info('Waktu eksekusi index(): ' . round($endTime - $startTime, 4) . ' detik');
-    \Log::info('Penggunaan memori index(): ' . ($endMem - $startMem) . ' byte');
+        \Log::info('Waktu eksekusi index(): ' . round($endTime - $startTime, 4) . ' detik');
+        \Log::info('Penggunaan memori index(): ' . ($endMem - $startMem) . ' byte');
 
-    return view('pembayaran.index', compact('pembayarans'));
-}
+        return view('pembayaran.index', compact('pembayarans'));
+    }
 
 
     /**
@@ -102,7 +102,6 @@ class PembayaranController extends Controller
 
             DB::commit();
             return redirect()->route(Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index')->with('success', 'Pembayaran berhasil dicatat dan status tagihan diperbarui!');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan saat mencatat pembayaran: ' . $e->getMessage())->withInput();
@@ -157,7 +156,6 @@ class PembayaranController extends Controller
 
             DB::commit();
             return redirect()->route(Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index')->with('success', 'Data pembayaran berhasil diperbarui!');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan saat memperbarui pembayaran: ' . $e->getMessage())->withInput();
@@ -181,11 +179,18 @@ class PembayaranController extends Controller
 
             DB::commit();
             return redirect()->route(Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index')->with('success', 'Pembayaran berhasil dihapus dan status tagihan dikembalikan menjadi Belum Lunas!');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->route(Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index')->with('error', 'Terjadi kesalahan saat menghapus pembayaran: ' . $e->getMessage());
         }
+    }
+    public function cetakLaporan()
+    {
+        // Ambil semua data pembayaran dengan relasi
+        $pembayarans = Pembayaran::with(['tagihan', 'pelanggan', 'user'])->latest()->get();
+    
+         // Tampilkan view khusus cetak
+        return view('admin.laporan.pembayaran', compact('pembayarans'));
     }
 
 //    public function midtransCallback(Request $request)

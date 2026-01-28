@@ -23,17 +23,31 @@
             </div>
         @endif
 
-        {{-- Tombol catat pembayaran baru --}}
-        <div class="mb-4 text-right">
+        {{-- Area Tombol Atas --}}
+        <div class="mb-4 flex justify-between items-center">
+            
+            {{-- TOMBOL CETAK LAPORAN (TAMBAHAN) --}}
             @if(Auth::guard('web')->user()->level_id == 1)
-                <a href="{{ route('admin.pembayarans.create') }}" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded shadow">
-                    + Catat Pembayaran
+                <a href="{{ route('admin.laporan.pembayaran') }}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded shadow flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    Cetak Laporan
                 </a>
-            @elseif(Auth::guard('web')->user()->level_id == 2)
-                <a href="{{ route('petugas.pembayarans.create') }}" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded shadow">
-                    + Catat Pembayaran
-                </a>
+            @else
+                <div></div> {{-- Spacer jika bukan admin --}}
             @endif
+
+            {{-- Tombol catat pembayaran baru --}}
+            <div>
+                @if(Auth::guard('web')->user()->level_id == 1)
+                    <a href="{{ route('admin.pembayarans.create') }}" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded shadow">
+                        + Catat Pembayaran
+                    </a>
+                @elseif(Auth::guard('web')->user()->level_id == 2)
+                    <a href="{{ route('petugas.pembayarans.create') }}" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded shadow">
+                        + Catat Pembayaran
+                    </a>
+                @endif
+            </div>
         </div>
 
         {{-- Tabel data pembayaran --}}

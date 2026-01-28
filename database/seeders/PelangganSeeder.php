@@ -11,8 +11,8 @@ class PelangganSeeder extends Seeder
     public function run()
     {
         Pelanggan::create([
-            'nama_pelanggan' => 'andra',
-            'username' => 'dra3',
+            'nama_pelanggan' => 'selena',
+            'username' => 'sel3na',
             'password' => Hash::make('password'),
             'alamat' => 'Jl.Pitara',
             'nomor_kwh' => '12322156',

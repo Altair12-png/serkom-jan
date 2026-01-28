@@ -43,16 +43,16 @@
 
     {{-- Sidebar --}}
     <aside id="sidebar"
-        {{-- class="sidebar bg-gray-800 text-white p-4 flex flex-col justify-between fixed h-full shadow-lg z-20 overflow-hidden">  --}}
         class="sidebar bg-gray-100 text-blue-900 p-4 flex flex-col justify-between fixed h-full shadow-lg z-20 overflow-hidden">
 
         <div>
-            <h1 class="text-2xl font-bold mb-6 text-center sidebar-text"> Listrik Pascabayar
-            </h1>
+            <h1 class="text-2xl font-bold mb-6 text-center sidebar-text"> Listrik Pascabayar</h1>
             <nav>
                 <ul>
-                    {{-- Menu untuk Admin --}}
-                    @if (Auth::guard('web')->check() && Auth::guard('web')->user()->level_id == 1)
+                    {{-- =============================================== --}}
+                    {{-- MENU ADMIN (Hanya tampil jika Login Admin & URL diawali /admin) --}}
+                    {{-- =============================================== --}}
+                    @if (Auth::guard('web')->check() && Auth::guard('web')->user()->level_id == 1 && Request::is('admin*'))
                         <ul class="space-y-2 bg-gray-100 p-4 rounded-md shadow-sm">
                             {{-- Dashboard Admin --}}
                             <li>
@@ -142,8 +142,10 @@
                     @endif
 
 
-                    {{-- Menu untuk Petugas --}}
-                    @if (Auth::guard('web')->check() && Auth::guard('web')->user()->level_id == 2)
+                    {{-- =============================================== --}}
+                    {{-- MENU PETUGAS (Hanya tampil jika Login Petugas & URL diawali /petugas) --}}
+                    {{-- =============================================== --}}
+                    @if (Auth::guard('web')->check() && Auth::guard('web')->user()->level_id == 2 && Request::is('petugas*'))
                         <ul class="space-y-2 bg-gray-100 p-4 rounded-md shadow-sm">
                             {{-- Dashboard Petugas --}}
                             <li>
@@ -221,7 +223,9 @@
                     @endif
 
 
-                    {{-- Menu untuk Pelanggan --}}
+                    {{-- =============================================== --}}
+                    {{-- MENU PELANGGAN (Hanya tampil jika Login Pelanggan) --}}
+                    {{-- =============================================== --}}
                     @if (Auth::guard('pelanggan')->check())
                         <ul class="space-y-2 bg-gray-100 p-4 rounded-md shadow-sm">
                             <li>
@@ -281,13 +285,12 @@
             </nav>
         </div>
 
-        {{-- Logout button at the bottom of sidebar --}}
+        {{-- Logout button --}}
         <div class="mb-4">
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit"
-                    {{-- class="w-full flex items-center justify-center px-4 py-2 rounded-md bg-red-600 hover:bg-red-700 text-white font-semibold"> --}}
-                    class="w-full flex items-center justify-center px-4 py-2 rounded-md bg-red-500 hover:bg-red-600 text-white font-semibold transition">  
+                    class="w-full flex items-center justify-center px-4 py-2 rounded-md bg-red-500 hover:bg-red-600 text-white font-semibold transition">
                     <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                         xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -312,11 +315,22 @@
                 </button>
                 <h2 class="text-xl font-semibold text-blue-800">@yield('title', 'Dashboard')</h2>
             </div>
+            
+            {{-- HEADER DINAMIS DENGAN JABATAN --}}
             <div class="text-blue-800 font-medium">
-                @if (Auth::guard('web')->check())
-                    Halo, {{ Auth::guard('web')->user()->nama_user }}
-                @elseif(Auth::guard('pelanggan')->check())
-                    Halo, {{ Auth::guard('pelanggan')->user()->nama_pelanggan }}
+                @if (Auth::guard('pelanggan')->check())
+                    {{-- Jika yang login Pelanggan --}}
+                    Halo Pelanggan, {{ Auth::guard('pelanggan')->user()->nama_pelanggan }}
+
+                @elseif (Auth::guard('web')->check())
+                    {{-- Jika yang login User (Admin/Petugas) --}}
+                    @if(Auth::guard('web')->user()->level_id == 1)
+                        Halo Admin {{ Auth::guard('web')->user()->nama_admin }}
+                    @elseif(Auth::guard('web')->user()->level_id == 2)
+                        Halo Petugas {{ Auth::guard('web')->user()->nama_admin }}
+                    @else
+                        Halo User {{ Auth::guard('web')->user()->nama_admin }}
+                    @endif
                 @endif
             </div>
         </header>

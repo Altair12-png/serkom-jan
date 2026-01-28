@@ -77,7 +77,7 @@ class TagihanController extends Controller
                     Tagihan::create([
                         'penggunaan_id' => $penggunaan->id,
                         'pelanggan_id' => $penggunaan->pelanggan_id,
-                        'jumlah_meter' => $penggunaan->meter_akhir - $penggunaan->meter_awal,
+                        'jumlah_meter' => $penggunaan->meter_akhir - $penggunaan->meter_awal, //algoritma
                         'bulan' => $penggunaan->bulan,
                         'tahun' => $penggunaan->tahun,
                         'status_tagihan' => 'Belum Dibayar',
@@ -87,7 +87,6 @@ class TagihanController extends Controller
             }
             DB::commit();
             return redirect()->route(Auth::guard('web')->user()->level_id == 1 ? 'admin.tagihans.index' : 'petugas.tagihans.index')->with('success', $countGenerated . ' tagihan berhasil dibuat!');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan saat membuat tagihan: ' . $e->getMessage())->withInput();
