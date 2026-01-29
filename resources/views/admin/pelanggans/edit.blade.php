@@ -200,7 +200,7 @@
             .then(res => res.json())
             .then(data => {
                 if (data.exists) {
-                    usernameFeedback.textContent = 'Username sudah terpakai';
+                    usernameFeedback.textContent = 'Username terpakai';
                     usernameFeedback.className = 'block mt-1 text-sm font-bold text-red-600';
                     usernameInput.classList.add('border-red-500');
                     isUsernameValid = false;

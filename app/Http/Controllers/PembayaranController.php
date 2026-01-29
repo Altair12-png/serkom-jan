@@ -4,36 +4,61 @@ namespace App\Http\Controllers;
 
 use App\Models\Pembayaran;
 use App\Models\Tagihan;
-use App\Models\Pelanggan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class PembayaranController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $startTime = microtime(true);
-        $startMem  = memory_get_usage();
+        // 1. Siapkan Query Dasar
+        $query = Pembayaran::with(['tagihan.pelanggan', 'user']);
 
-     // proses utama
-        $pembayarans = Pembayaran::with(['tagihan.pelanggan', 'user'])
-                              ->orderBy('tanggal_pembayaran', 'desc')
-                              ->paginate(10);
+        // 2. Filter Pencarian (Nama Pelanggan atau Admin)
+        if ($request->filled('q')) {
+            $search = $request->q;
+            $query->where(function($q) use ($search) {
+                $q->whereHas('tagihan.pelanggan', function($subQ) use ($search) {
+                    $subQ->where('nama_pelanggan', 'like', '%' . $search . '%');
+                })
+                ->orWhereHas('user', function($subQ) use ($search) {
+                    $subQ->where('nama_admin', 'like', '%' . $search . '%');
+                });
+            });
+        }
 
-        $endTime = microtime(true);
-        $endMem  = memory_get_usage();
+        // 3. Filter Tahun (Sesuai Request: Dropdown Tahun)
+        if ($request->filled('tahun')) {
+            $query->whereYear('tanggal_pembayaran', $request->tahun);
+        }
 
-        \Log::info('Waktu eksekusi index(): ' . round($endTime - $startTime, 4) . ' detik');
-        \Log::info('Penggunaan memori index(): ' . ($endMem - $startMem) . ' byte');
+        // 4. Filter Bulan (Sesuai Request: Dropdown Bulan)
+        if ($request->filled('bulan')) {
+            $query->whereMonth('tanggal_pembayaran', $request->bulan);
+        }
 
-        return view('pembayaran.index', compact('pembayarans'));
+        // 5. Filter Tanggal Spesifik (Jika ada input tanggal manual)
+        if ($request->filled('tanggal')) {
+            $query->whereDate('tanggal_pembayaran', $request->tanggal);
+        }
+
+        // 6. Eksekusi Data dengan Pagination
+        $pembayarans = $query->latest('tanggal_pembayaran')->paginate(10)->withQueryString();
+
+        // 7. Ambil Data Tahun untuk Dropdown
+        // Hanya ambil tahun <= tahun sekarang agar tahun depan (data error) tidak muncul
+        $years = Pembayaran::selectRaw('YEAR(tanggal_pembayaran) as year')
+            ->whereYear('tanggal_pembayaran', '<=', date('Y'))
+            ->distinct()
+            ->orderBy('year', 'desc')
+            ->pluck('year');
+
+        return view('pembayaran.index', compact('pembayarans', 'years'));
     }
-
 
     /**
      * Show the form for creating a new resource.
@@ -41,13 +66,13 @@ class PembayaranController extends Controller
     public function create()
     {
         $tagihansBelumLunas = Tagihan::where('status_tagihan', 'Belum Dibayar')
-                                    ->doesntHave('pembayaran')
-                                    ->with('pelanggan.tarifs') // Load pelanggan dan tarifnya
-                                    ->orderBy('tahun', 'desc')
-                                    ->orderByRaw("FIELD(bulan, 
-                                'Januari','Februari','Maret','April','Mei','Juni',
-                                'Juli','Agustus','September','Oktober','November','Desember')")
-                                    ->get();
+            ->doesntHave('pembayaran')
+            ->with('pelanggan.tarifs') // Load pelanggan dan tarifnya
+            ->orderBy('tahun', 'desc')
+            ->orderByRaw("FIELD(bulan, 
+                'Januari','Februari','Maret','April','Mei','Juni',
+                'Juli','Agustus','September','Oktober','November','Desember')")
+            ->get();
 
         return view('pembayaran.create', compact('tagihansBelumLunas'));
     }
@@ -101,19 +126,14 @@ class PembayaranController extends Controller
             $tagihan->update(['status_tagihan' => 'Sudah Dibayar']);
 
             DB::commit();
-            return redirect()->route(Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index')->with('success', 'Pembayaran berhasil dicatat dan status tagihan diperbarui!');
+            
+            $route = Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index';
+            return redirect()->route($route)->with('success', 'Pembayaran berhasil dicatat dan status tagihan diperbarui!');
+            
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan saat mencatat pembayaran: ' . $e->getMessage())->withInput();
         }
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Pembayaran $pembayaran)
-    {
-        return redirect()->route(Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index');
     }
 
     /**
@@ -155,7 +175,10 @@ class PembayaranController extends Controller
             ]);
 
             DB::commit();
-            return redirect()->route(Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index')->with('success', 'Data pembayaran berhasil diperbarui!');
+            
+            $route = Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index';
+            return redirect()->route($route)->with('success', 'Data pembayaran berhasil diperbarui!');
+            
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan saat memperbarui pembayaran: ' . $e->getMessage())->withInput();
@@ -178,75 +201,63 @@ class PembayaranController extends Controller
             }
 
             DB::commit();
-            return redirect()->route(Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index')->with('success', 'Pembayaran berhasil dihapus dan status tagihan dikembalikan menjadi Belum Lunas!');
+            
+            $route = Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index';
+            return redirect()->route($route)->with('success', 'Pembayaran berhasil dihapus dan status tagihan dikembalikan menjadi Belum Lunas!');
+            
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->route(Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index')->with('error', 'Terjadi kesalahan saat menghapus pembayaran: ' . $e->getMessage());
+            $route = Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index';
+            return redirect()->route($route)->with('error', 'Terjadi kesalahan saat menghapus pembayaran: ' . $e->getMessage());
         }
     }
-    public function cetakLaporan()
+
+    /**
+     * Cetak Laporan PDF dengan Filter
+     */
+    public function cetakLaporan(Request $request)
     {
-        // Ambil semua data pembayaran dengan relasi
-        $pembayarans = Pembayaran::with(['tagihan', 'pelanggan', 'user'])->latest()->get();
-    
-         // Tampilkan view khusus cetak
+        $query = Pembayaran::with(['tagihan.pelanggan', 'user']);
+
+        if ($request->filled('q')) {
+            $search = $request->q;
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('tagihan.pelanggan', function ($subQ) use ($search) {
+                    $subQ->where('nama_pelanggan', 'like', '%' . $search . '%');
+                })
+                ->orWhereHas('user', function ($subQ) use ($search) {
+                    $subQ->where('nama_admin', 'like', '%' . $search . '%');
+                });
+            });
+        }
+
+        if ($request->filled('tahun')) {
+            $query->whereYear('tanggal_pembayaran', $request->tahun);
+        }
+
+        if ($request->filled('bulan')) {
+            $query->whereMonth('tanggal_pembayaran', $request->bulan);
+        }
+
+        if ($request->filled('tanggal')) {
+            $query->whereDate('tanggal_pembayaran', $request->tanggal);
+        }
+
+        // Ambil Semua Data Hasil Filter (Tanpa Paginate untuk Laporan)
+        $pembayarans = $query->latest('tanggal_pembayaran')->get();
+
+        // Kirim ke View Laporan
         return view('admin.laporan.pembayaran', compact('pembayarans'));
     }
 
-//    public function midtransCallback(Request $request)
-// {
-//     // Konfigurasi Midtrans
-//     \Midtrans\Config::$serverKey = config('midtrans.server_key');
-//     \Midtrans\Config::$isProduction = config('midtrans.is_production', false);
+    public function sort()
+    {
+        return view('pembayaran.sort');
+    }
 
-//     // Ambil data json dari Midtrans
-//     $notif = new \Midtrans\Notification();
-
-//     // Debug log untuk cek callback masuk
-//     Log::info('Midtrans Callback Received', [
-//         'order_id' => $notif->order_id,
-//         'transaction_status' => $notif->transaction_status,
-//         'fraud_status' => $notif->fraud_status,
-//         'gross_amount' => $notif->gross_amount
-//     ]);
-
-//     $order_id = $notif->order_id;
-//     $transaction_status = $notif->transaction_status;
-//     $fraud_status = $notif->fraud_status;
-//     $gross_amount = $notif->gross_amount;
-
-//     // Ambil id tagihan dari order_id (misal: order_id = TAGIHAN-12-1623456789)
-//     $parts = explode('-', $order_id);
-//     $tagihan_id = $parts[1] ?? null;
-
-//     // Validasi tagihan ditemukan
-//     $tagihan = \App\Models\Tagihan::find($tagihan_id);
-
-//     if ($transaction_status == 'capture' || $transaction_status == 'settlement') {
-//         if ($tagihan && $tagihan->status_tagihan != 'Sudah Dibayar') {
-//             $tagihan->status_tagihan = 'Sudah Dibayar';
-//             $tagihan->save();
-
-//             // Cek dulu sudah ada data pembayaran untuk tagihan ini?
-//             if (!$tagihan->pembayaran) {
-//                 \App\Models\Pembayaran::create([
-//                     'tagihan_id' => $tagihan->id,
-//                     'pelanggan_id' => $tagihan->pelanggan_id,
-//                     'user_id' => null, // pembayaran dari pelanggan sendiri
-//                     'tanggal_pembayaran' => now(),
-//                     'biaya_admin' => 0,
-//                     'total_bayar' => $gross_amount,
-//                 ]);
-//             }
-//         }
-//     }
-
-//     // Log jika gagal update
-//     if (!$tagihan) {
-//         Log::warning('Midtrans Callback: Tagihan tidak ditemukan untuk order_id ' . $order_id);
-//     }
-
-//     // Return 200 OK agar Midtrans tidak mengulang callback
-//     return response()->json(['message' => 'ok']);
-// }
+    public function show(Pembayaran $pembayaran)
+    {
+        $route = Auth::guard('web')->user()->level_id == 1 ? 'admin.pembayarans.index' : 'petugas.pembayarans.index';
+        return redirect()->route($route);
+    }
 }

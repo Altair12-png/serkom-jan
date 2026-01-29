@@ -15,7 +15,7 @@ class UserAuthController extends Controller
 
     public function login(Request $request)
     {
-        //dd($request->all());    //debugging dengan dump and die
+        //dd($request->all());    //debugging dengan dump and die untuk login
 
         $credentials = $request->validate([
             'username' => 'required|string',

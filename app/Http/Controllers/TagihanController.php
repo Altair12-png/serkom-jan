@@ -52,7 +52,7 @@ class TagihanController extends Controller
      */
     public function generate(Request $request)
     {
-        $validated = $request->validate([
+        $validated = $request->validate([ 
             'penggunaan_ids' => 'required|array',
             'penggunaan_ids.*' => 'exists:penggunaan,id',
         ], [

@@ -31,9 +31,9 @@
                 <a href="{{ route('admin.laporan.pembayaran') }}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded shadow flex items-center">
                     <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                     Cetak Laporan
-                </a>
+                </a> 
             @else
-                <div></div> {{-- Spacer jika bukan admin --}}
+                <div></div> 
             @endif
 
             {{-- Tombol catat pembayaran baru --}}
@@ -116,6 +116,59 @@
                 </tbody>
             </table>
         </div>
+{{-- FORM FILTER PEMBAYARAN --}}
+    <div class="mb-6 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+        <form method="GET" action="{{ route('admin.pembayarans.index') }}" class="flex flex-col md:flex-row gap-4 items-end">
+            
+            {{-- Input Cari Nama --}}
+            <div class="w-full md:w-1/3">
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Pencarian</label>
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari Nama Pelanggan / Admin..."
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+            </div>
+
+            {{-- Dropdown Bulan --}}
+            <div class="w-full md:w-1/4">
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Bulan</label>
+                <select name="bulan" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white">
+                    <option value="">Semua Bulan</option>
+                    @foreach(range(1, 12) as $m)
+                        <option value="{{ $m }}" {{ request('bulan') == $m ? 'selected' : '' }}>
+                            {{ DateTime::createFromFormat('!m', $m)->format('F') }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            {{-- Dropdown Tahun--}}
+            <div class="w-full md:w-1/4">
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Tahun</label>
+                <select name="tahun" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white">
+                    <option value="">Semua Tahun</option>
+                    @foreach($years as $year)
+                        <option value="{{ $year }}" {{ request('tahun') == $year ? 'selected' : '' }}>
+                            {{ $year }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            {{-- Tombol Action --}}
+            <div class="flex gap-2 w-full md:w-auto">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md text-sm font-semibold transition shadow-sm flex items-center justify-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                    Filter
+                </button>
+                
+                @if(request()->hasAny(['q', 'bulan', 'tahun']))
+                    <a href="{{ route('admin.pembayarans.index') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-600 border border-gray-300 px-4 py-2 rounded-md text-sm font-semibold transition shadow-sm flex items-center justify-center">
+                        Reset
+                    </a>
+                @endif
+            </div>
+
+        </form>
+    </div>
 
         {{-- Komponen Pagination --}}
         @if ($pembayarans->hasPages())

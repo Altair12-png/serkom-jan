@@ -71,8 +71,9 @@
                 class="w-full border border-green-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 @error('nomor_kwh') border-red-500 @enderror" 
                 value="{{ old('nomor_kwh') }}" 
                 required
-                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
-            >
+                 {{-- mmebatasi input hanya angka --}}
+                oninput="this.value = this.value.replace(/[^0-9]/g, '')" 
+            > 
             <p class="text-xs text-gray-500 mt-1">Hanya boleh diisi angka.</p>
             @error('nomor_kwh')
                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -194,13 +195,13 @@
             .then(data => {
                 if (data.exists) {
                     // Gagal
-                    usernameFeedback.textContent = 'Username terpakai ❌';
+                    usernameFeedback.textContent = 'Username terpakai';
                     usernameFeedback.className = 'block mt-1 text-sm font-bold text-red-600';
                     usernameInput.classList.add('border-red-500');
                     isUsernameAvailable = false;
                 } else {
                     // Sukses
-                    usernameFeedback.textContent = 'Username tersedia ✅';
+                    usernameFeedback.textContent = 'Username tersedia';
                     usernameFeedback.className = 'block mt-1 text-sm font-bold text-green-600';
                     usernameInput.classList.add('border-green-500');
                     isUsernameAvailable = true;

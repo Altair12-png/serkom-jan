@@ -39,8 +39,8 @@ class PelangganController extends Controller
      * )
      */
     public function index()
-    {
-        $pelanggans = Pelanggan::with('tarifs')->orderBy('created_at', 'asc')->paginate(10);
+    {   // (with('tarif')) optimalkan kecepatan query database agar tidak terjadi pemanggilan data berulang-ulang/berurutan
+        $pelanggans = Pelanggan::with('tarifs')->orderBy('created_at', 'asc')->paginate(10); //membatasi halaman data per pelanggan
 
         if (Auth::guard('web')->check() && Auth::guard('web')->user()->level_id == 1) { // Admin
             return view('admin.pelanggans.index', compact('pelanggans'));
@@ -122,7 +122,7 @@ class PelangganController extends Controller
     public function store(Request $request)
     {
 
-        //dd($request->all());
+        //dd($request->all()); //untuk melihat teks yang dirulis oleh admin pada form tambah pelanggan
 
         if (!Auth::guard('web')->check() || Auth::guard('web')->user()->level_id != 1) {
             abort(403, 'Akses Dilarang. Hanya Admin yang dapat menyimpan pelanggan.');
@@ -134,7 +134,6 @@ class PelangganController extends Controller
             'username' => 'required|string|max:100|unique:pelanggan,username',
             'password' => 'required|string|min:6',
             'alamat' => 'required|string|max:200',
-            // PERUBAHAN DI SINI: Validasi numeric dan digits_between
             'nomor_kwh' => 'required|numeric|digits_between:10,12|unique:pelanggan,nomor_kwh',
         ], [
             'tarif_id.required' => 'Tarif listrik wajib dipilih.',
@@ -142,11 +141,10 @@ class PelangganController extends Controller
             'nama_pelanggan.required' => 'Nama pelanggan wajib diisi.',
             'username.required' => 'Username wajib diisi.',
             'username.unique' => 'Username ini sudah digunakan.',
-            'password.required' => 'Password wajib diisi.',
+            'password.required' => 'Password wajib diisi.', //validasi password wajib diisi
             'password.min' => 'Password minimal 6 karakter.',
             'alamat.required' => 'Alamat wajib diisi.',
             'nomor_kwh.required' => 'Nomor KWH wajib diisi.',
-            // PERUBAHAN DI SINI: Pesan error disesuaikan
             'nomor_kwh.numeric' => 'Nomor KWH harus berupa angka.',
             'nomor_kwh.digits_between' => 'Nomor KWH harus berjumlah 10-12 digit.',
             'nomor_kwh.unique' => 'Nomor KWH ini sudah terdaftar.',
@@ -193,7 +191,7 @@ class PelangganController extends Controller
      */
     public function edit(Pelanggan $pelanggan)
     {
-        //dd($pelanggan); //debugging, dump and die
+        //dd($pelanggan); //debugging,untuk admin melihat data pelanggan yang akan diedit
 
         if (Auth::guard('web')->check() && Auth::guard('web')->user()->level_id == 1) {
             $tarifs = Tarif::orderBy('daya')->get();
@@ -262,7 +260,6 @@ class PelangganController extends Controller
             'nama_pelanggan' => 'required|string|max:100',
             'username' => 'required|string|max:100|unique:pelanggan,username,' . $pelanggan->id,
             'alamat' => 'required|string|max:200',
-            // PERUBAHAN DI SINI: Validasi update juga harus numeric
             'nomor_kwh' => 'required|numeric|digits_between:10,12|unique:pelanggan,nomor_kwh,' . $pelanggan->id,
         ];
 
